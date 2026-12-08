@@ -208,30 +208,28 @@ def main():
                 beams.append(Beam(bird))
         screen.blit(bg_img, [0, 0])
         for i, bomb in enumerate(bombs):
-            if bomb is not None:
-                for j, beam in enumerate(beams):
-                    if beam is not None:
-                        if beam.rct.colliderect(bomb.rct):
-                            beams[j] = None
-                            explosions.append(Explosion(bomb))
-                            bombs[i] = None
-                            score.value += 1
-                            bird.change_img(6, screen)
-                            break
-        for bomb in bombs:
-            if bomb is not None:
-                if bird.rct.colliderect(bomb.rct):
-                    # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
-                    bird.change_img(8, screen)
-                    fonto = pg.font.Font(None, 80)
-                    txt = fonto.render("Game Over", True, (255, 0, 0))
-                    screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
-                    score.update(screen)
-                    pg.display.update()
-                    time.sleep(1)
-                    return
-
+            for j, beam in enumerate(beams):
+                if beam is not None:
+                    if beam.rct.colliderect(bomb.rct):
+                        beams[j] = None
+                        explosions.append(Explosion(bomb))
+                        bombs[i] = None
+                        score.value += 1
+                        bird.change_img(6, screen)
+                        break
         bombs = [bomb for bomb in bombs if bomb is not None]
+        for bomb in bombs:
+            if bird.rct.colliderect(bomb.rct):
+                # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
+                bird.change_img(8, screen)
+                fonto = pg.font.Font(None, 80)
+                txt = fonto.render("Game Over", True, (255, 0, 0))
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+                score.update(screen)
+                pg.display.update()
+                time.sleep(1)
+                return
+
         beams = [beam for beam in beams if beam is not None]
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
